@@ -1,0 +1,29 @@
+services:
+  api:
+    build: ./backend
+    env_file: .env
+    environment:
+      WORKSPACE: /workspace
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - hacfard_workspace:/workspace
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 100
+    mem_limit: 1g
+    cpus: 1.5
+    restart: unless-stopped
+  web:
+    image: nginx:1.27-alpine
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./web:/usr/share/nginx/html:ro
+    depends_on: [api]
+    restart: unless-stopped
+volumes:
+  hacfard_workspace:
